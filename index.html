@@ -95,6 +95,9 @@ document.getElementById(id).classList.add('active');
 function start(){
 let n=document.getElementById('username').value.trim();
 if(!n){alert('Enter your name');return;}
+
+document.getElementById('music').play();
+
 document.getElementById('greeting').textContent='Hey '+n+' ❤️';
 i=1;
 show('memory');
