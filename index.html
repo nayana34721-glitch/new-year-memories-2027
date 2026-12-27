@@ -3,26 +3,16 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:white;text-align:center;font-family:Arial,sans-serif;background:radial-gradient(circle,#70216c,#180b32,#080016)}.page{display:none;min-height:100vh;min-height:100dvh;padding:20px;flex-direction:column;align-items:center;justify-content:center}.active{display:flex}h1{font-family:cursive;color:#ffb8dc;text-shadow:0 0 20px hotpink}button{padding:15px 25px;border:0;border-radius:30px;background:linear-gradient(45deg,#ff006a,#963bff);color:white;font-size:18px;cursor:pointer;margin:10px}button:disabled{opacity:.45}.heart{font-size:120px;background:none;animation:beat 1.2s infinite}@keyframes beat{50%{transform:scale(1.2)}}input{padding:15px;border-radius:15px;font-size:18px;text-align:center;margin:15px;max-width:90%}p{font-size:18px;line-height:1.7}.flip-card{width:90%;max-width:350px;height:340px;max-height:50vh;perspective:1200px;cursor:pointer}.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s}.flipped .flip-inner{transform:rotateY(180deg)}.card-back,.card-front{position:absolute;inset:0;backface-visibility:hidden;border-radius:25px;overflow:hidden;box-shadow:0 0 25px hotpink}.card-back{background:linear-gradient(135deg,#ff0080,#6025b8);display:flex;flex-direction:column;justify-content:center;align-items:center}.card-back span{font-size:70px;animation:beat 1.2s infinite}.card-front{transform:rotateY(180deg);background:#210d35}.card-front img{width:100%;height:100%;object-fit:contain}#wish{position:relative;isolation:isolate;background:#030314;overflow:hidden}#fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}.message{padding:16px;border-radius:25px;background:rgba(3,3,20,.55);text-shadow:0 0 12px black}.wish-title{font-size:clamp(30px,8vw,48px);animation:zoom 1.5s ease}@keyframes zoom{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}.signature{color:#ffdd88;font-size:32px;text-shadow:0 0 15px gold}#error{color:#ffb8dc}
 
-/* Hanging memory cards on a string */
-.photo-line{position:relative;display:flex;gap:18px;overflow-x:auto;width:100%;max-width:850px;padding:28px 12px 22px;scroll-snap-type:x proximity;align-items:flex-start}
-.photo-line:before{content:"";position:absolute;top:15px;left:0;width:100%;height:4px;background:#ffd77e;box-shadow:0 0 9px #ffbb5c}
-.hanger{flex:0 0 145px;position:relative;padding-top:8px;scroll-snap-align:center;perspective:900px}
-.hanger:before{content:"";position:absolute;top:-14px;left:calc(50% - 7px);width:14px;height:26px;background:linear-gradient(#ffe2a0,#b47a30);border-radius:4px;z-index:3;box-shadow:0 2px 5px #0008}
-.memory-tile{display:block;width:100%;height:190px;padding:0;margin:0;background:none;border:0;border-radius:16px;transform-style:preserve-3d;transition:transform .7s;cursor:pointer;position:relative}
-.memory-tile.seen{transform:rotateY(180deg)}
-.tile-side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid gold;border-radius:16px;overflow:hidden;box-shadow:0 0 14px #ff64c0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tile-cover{background:linear-gradient(145deg,#f00087,#5226a8);gap:8px}
-.tile-cover span{font-size:42px}
-.tile-photo{transform:rotateY(180deg);background:#210d35}
-.tile-photo img{width:100%;height:100%;object-fit:contain}
+.photo-line{display:flex;gap:14px;overflow-x:auto;width:100%;max-width:850px;padding:20px 5px;scroll-snap-type:x proximity}
+.memory-tile{flex:0 0 130px;height:160px;margin:0;border:2px solid gold;border-radius:20px;background:linear-gradient(145deg,#f00087,#5226a8);box-shadow:0 0 16px #ff64c0;scroll-snap-align:center;font-size:20px}
+.memory-tile.seen{border-color:#8dffcf}
 #viewer[hidden]{display:none}#viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:15px}
-.viewer-box{width:100%;max-width:550px;display:flex;flex-direction:column;align-items:center}.viewer-box img{width:100%;height:60vh;object-fit:contain;border-radius:15px}.viewer-box button{align-self:flex-end}.viewer-box img{height:45vh}#photoLabel{background:linear-gradient(135deg,#54205c,#271348);padding:15px;border-radius:16px;color:#ffe0ef;font-size:20px;margin:12px 0;box-shadow:0 0 15px #ff69b4}
- .memory-tile:disabled{opacity:1;cursor:default}
+.viewer-box{width:100%;max-width:550px;display:flex;flex-direction:column;align-items:center}.viewer-box img{width:100%;height:60vh;object-fit:contain;border-radius:15px}.viewer-box button{align-self:flex-end}
 </style></head><body>
 <div class="page active" id="home"><button class="heart" onclick="show('name')">❤️</button><h1>Something Special For You</h1><p>Touch the heart</p></div>
 <div class="page" id="name"><h1>Enter your name</h1><input id="username" placeholder="Your name"><button onclick="start()">Continue ❤️</button><p id="error"></p></div>
 <div class="page" id="memory">
-<h1 id="greeting"></h1><p>Our Beautiful 2026 Memories<br>Tap each hanging photo once to open</p>
+<h1 id="greeting"></h1><p>Our Beautiful 2026 Memories</p>
 <div class="photo-line" id="photoLine"></div>
 <p id="count">Opened 0 / 5</p>
 <button id="nextBtn" onclick="nextPhoto()" disabled>New Year Wishes ➜</button>
@@ -36,37 +26,23 @@
 let i=1;const total=5;const el=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));el(id).classList.add('active')}
 function start(){let n=el('username').value.trim();if(n.toLowerCase()!=='mohan'){el('error').textContent='Wrong name!';return}el('greeting').textContent='Hey '+n+' ❤️';i=1;show('memory');update()}
-const wishes=[
-"Always stay happy and keep smiling. ❤️",
-"May all your dreams come true this year. ✨",
-"May your life always be filled with love and happiness. 💖",
-"Stay blessed, stay strong, and achieve all your goals. 🌟",
-"May 2027 bring you endless happiness, success and beautiful memories. 🎆"
-];
 let opened=new Set();
-let viewing=false;
 function update(){
-opened.clear();viewing=false;el('viewer').hidden=true;
+opened.clear();
 const line=el('photoLine');line.innerHTML='';
 for(let n=1;n<=total;n++){
-const wrap=document.createElement('div');wrap.className='hanger';
 const btn=document.createElement('button');btn.className='memory-tile';
-btn.setAttribute('aria-label','Open photo '+n);
-btn.innerHTML='<span class="tile-side tile-cover"><span>💌</span>Photo '+n+'<small>Tap to open</small></span><span class="tile-side tile-photo"><img src="photo'+n+'.jpg" alt="Memory '+n+'"></span>';
-btn.onclick=()=>openPhoto(n,btn);
-wrap.appendChild(btn);line.appendChild(wrap);
+btn.textContent='💌  Photo '+n;btn.onclick=()=>openPhoto(n);line.appendChild(btn);
 }
 refreshCount();
 }
-function refreshCount(){el('count').textContent='Opened '+opened.size+' / '+total;el('nextBtn').disabled=opened.size!==total||viewing;}
-function openPhoto(n,btn){
-if(viewing||opened.has(n))return;
-viewing=true;opened.add(n);
-btn.classList.add('seen');btn.disabled=true;btn.setAttribute('aria-label','Photo '+n+' already opened');
-el('bigPhoto').src='photo'+n+'.jpg';el('photoLabel').textContent=wishes[n-1];
-el('viewer').hidden=false;el('music').play().catch(()=>{});refreshCount();
+function refreshCount(){el('count').textContent='Opened '+opened.size+' / '+total;el('nextBtn').disabled=opened.size!==total;}
+function openPhoto(n){
+opened.add(n);el('bigPhoto').src='photo'+n+'.jpg';el('photoLabel').textContent='Our Memory '+n;
+el('viewer').hidden=false;el('music').play().catch(()=>{});
+el('photoLine').children[n-1].classList.add('seen');refreshCount();
 }
-function closePhoto(){if(!viewing)return;el('viewer').hidden=true;viewing=false;refreshCount();}
+function closePhoto(){el('viewer').hidden=true;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto()});
 function nextPhoto(){if(opened.size===total){show('wish');fireworks()}}
 function fireworks(){const c=el('fireworks'),ctx=c.getContext('2d');let particles=[],rockets=[],last=0;function resize(){c.width=el('wish').clientWidth;c.height=el('wish').clientHeight}resize();window.addEventListener('resize',resize);function launch(){rockets.push({x:Math.random()*c.width,y:c.height,tx:c.width*(.12+Math.random()*.76),ty:c.height*(.1+Math.random()*.35),h:Math.random()*360})}function burst(r){for(let j=0;j<100;j++){let a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x:r.x,y:r.y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:1,h:r.h})}}function draw(t){ctx.fillStyle='rgba(3,3,20,.22)';ctx.fillRect(0,0,c.width,c.height);if(t-last>850){launch();last=t}rockets=rockets.filter(r=>{r.x+=(r.tx-r.x)*.035;r.y-=7;ctx.fillStyle='hsl('+r.h+',100%,75%)';ctx.fillRect(r.x,r.y,3,12);if(r.y<=r.ty){burst(r);return false}return true});particles=particles.filter(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.035;p.dx*=.99;p.life-=.012;ctx.fillStyle='hsla('+p.h+',100%,70%,'+Math.max(0,p.life)+')';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,Math.PI*2);ctx.fill();return p.life>0});requestAnimationFrame(draw)}requestAnimationFrame(draw)}
